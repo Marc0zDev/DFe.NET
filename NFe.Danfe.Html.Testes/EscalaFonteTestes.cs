@@ -1,6 +1,7 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Reflection;
 using NFe.Danfe.Html;
+using NFe.Danfe.Html.Dominio;
 
 namespace NFe.Danfe.Html.Testes;
 
@@ -33,5 +34,34 @@ public class EscalaFonteTestes
     public void Escala10_NaoAlteraOHtml()
     {
         Assert.AreEqual(Html, Aplicar(1.0));
+    }
+}
+
+[TestClass]
+public class InfComplementarFonteTestes
+{
+    private static readonly System.Text.RegularExpressions.Regex Fonte = new(@"<span style=""font-size: ([\d.]+)pt"">(palavra\d+)");
+
+    [TestMethod]
+    public void Escala07_InfCplSaiComFonteDe6pt()
+    {
+        var html = NfeFicticia.Html(7, NfeFicticia.Texto(280), 0.7);
+        Assert.IsFalse(html.Contains("(CONTINUAÇÃO)"), "280 caracteres cabem no quadro da folha 1");
+        var m = Fonte.Match(html);
+        Assert.IsTrue(m.Success, "infCpl sem fonte própria");
+        Assert.AreEqual(5.95, double.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture), 0.01);
+    }
+
+    [TestMethod]
+    public void TextoLongo_NaoPerdeNenhumaPalavra()
+    {
+        var texto = NfeFicticia.Texto(2000);
+        var html = NfeFicticia.Html(7, texto, 0.7);
+        //O quadro da folha 1 corta o excesso (overflow: hidden): o que não cabe tem de ir para a continuação
+        StringAssert.Contains(html, "(CONTINUAÇÃO)");
+        foreach (var palavra in texto.Split(' ').Distinct().Take(5).Concat(new[] {texto.Split(' ').Last()}))
+            StringAssert.Contains(html, palavra);
+        Assert.AreEqual(texto.Split(' ').Length,
+                System.Text.RegularExpressions.Regex.Matches(html, @"palavra\d+").Count);
     }
 }

@@ -628,8 +628,12 @@ namespace NFe.Danfe.Html
         }
 
         private const double AlturaRotuloInfComplMm = 4.5;
-        private const int CaracteresPorLinhaInfComplPrimeiraPagina = 125;
-        private const int CaracteresPorLinhaInfComplPaginaCheia = 190;
+        //O texto das informações complementares usa 8,5 pt (o restante do DANFE usa 5 pt): 1,7x maior, ou seja,
+        //linhas 1,7x mais altas e 1,7x menos caracteres por linha (125 e 190 caracteres a 5 pt)
+        private const string FonteInfComplPt = "8.5pt";
+        private const double AlturaLinhaInfComplMm = AlturaLinhaTextoMm * 1.7;
+        private const int CaracteresPorLinhaInfComplPrimeiraPagina = 73;
+        private const int CaracteresPorLinhaInfComplPaginaCheia = 111;
 
         /// <summary>
         ///     Separa o texto em duas partes: a que cabe em <paramref name="maxLinhas" /> linhas (estimadas pela quebra por
@@ -686,7 +690,7 @@ namespace NFe.Danfe.Html
             {
                 var usado = paginas[paginas.Count - 1].Sum(p => EstimarAlturaLinhaProdutoMm(p, formato));
                 var linhasDisponiveis = (int) Math.Floor(
-                        (AlturaItensPaginaSubsequenteMm - MargemSegurancaMm - usado - alturaTituloEQuadro) / (AlturaLinhaTextoMm * _escalaFonte));
+                        (AlturaItensPaginaSubsequenteMm - MargemSegurancaMm - usado - alturaTituloEQuadro) / (AlturaLinhaInfComplMm * _escalaFonte));
                 if (linhasDisponiveis >= 3)
                 {
                     DividirTextoPorLinhas(restante, linhasDisponiveis,
@@ -697,7 +701,7 @@ namespace NFe.Danfe.Html
             }
 
             var linhasPaginaCheia = (int) Math.Floor(
-                    (AlturaItensPaginaSubsequenteMm - MargemSegurancaMm - alturaTituloEQuadro) / (AlturaLinhaTextoMm * _escalaFonte));
+                    (AlturaItensPaginaSubsequenteMm - MargemSegurancaMm - alturaTituloEQuadro) / (AlturaLinhaInfComplMm * _escalaFonte));
             while (!string.IsNullOrWhiteSpace(restante))
             {
                 DividirTextoPorLinhas(restante, linhasPaginaCheia,
@@ -715,7 +719,7 @@ namespace NFe.Danfe.Html
             return "<p class=\"area-name\">Dados adicionais</p>"
                    + "<table cellpadding=\"0\" cellspacing=\"0\" class=\"boxDadosAdicionais border-table\"><tbody><tr>"
                    + "<td class=\"field infoComplementar\"><span class=\"nf-label\">INFORMAÇÕES COMPLEMENTARES (CONTINUAÇÃO)</span>"
-                   + $"<span>{texto}</span></td></tr></tbody></table>";
+                   + $"<span style=\"font-size: {FonteInfComplPt}\">{texto}</span></td></tr></tbody></table>";
         }
 
         #endregion
@@ -733,7 +737,7 @@ namespace NFe.Danfe.Html
 
             //Informações complementares: o que não couber no quadro da primeira folha continua nas folhas seguintes (MOC 7.0 Anexo II, itens 3.1.8 e 3.5)
             var linhasPrimeiraPagina = Math.Max(1,
-                    (int) Math.Floor((layout.AlturaReservaFiscoMm - AlturaRotuloInfComplMm - 0.5) / (AlturaLinhaTextoMm * _escalaFonte)));
+                    (int) Math.Floor((layout.AlturaReservaFiscoMm - AlturaRotuloInfComplMm - 0.5) / (AlturaLinhaInfComplMm * _escalaFonte)));
             DividirTextoPorLinhas(MontarTextoInformacoesComplementares(danfeNfe.Inf), linhasPrimeiraPagina,
                     (int) Math.Floor(CaracteresPorLinhaInfComplPrimeiraPagina / _escalaFonte),
                     out var infComplPrimeiraPagina, out var infComplRestante);
