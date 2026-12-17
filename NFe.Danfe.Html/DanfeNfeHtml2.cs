@@ -805,9 +805,13 @@ namespace NFe.Danfe.Html
         private string AplicarEscalaFonte(string html)
         {
             if (Math.Abs(_escalaFonte - 1.0) < 0.0001) return html;
-            return System.Text.RegularExpressions.Regex.Replace(html,
+            html = System.Text.RegularExpressions.Regex.Replace(html,
                     @"(font-size|--rtc-fs)(\s*:\s*)(\d+(?:\.\d+)?)(pt|px)",
                     m => m.Groups[1].Value + m.Groups[2].Value + Escalar(m.Groups[3].Value) + m.Groups[4].Value);
+            //Fallback do var(): sem isso o 5 pt de var(--rtc-fs, 5pt) (colunas Bases/Alíquotas/Valores) não escala
+            return System.Text.RegularExpressions.Regex.Replace(html,
+                    @"(var\(--rtc-fs,\s*)(\d+(?:\.\d+)?)(pt\))",
+                    m => m.Groups[1].Value + Escalar(m.Groups[2].Value) + m.Groups[3].Value);
         }
 
         /// <summary>
